@@ -190,3 +190,20 @@ fn print_dialog_shows_the_printer_driver_options() {
     h.state_mut().print_draft.printer = Some("Other_Queue".into());
     assert!(h.state().print_draft.job("form.pdf").options.is_empty());
 }
+
+/// Enter is the dialog's Print button: no click needed.
+#[test]
+fn enter_prints_from_the_dialog() {
+    let mut h = harness();
+    assert!(h.state_mut().execute("print.dialog"));
+    h.run_steps(3);
+    let out = std::env::temp_dir().join(format!("pdfcraft-print-enter-{}.pdf", std::process::id()));
+    h.state_mut().save_override = Some(out.to_string_lossy().into_owned());
+    h.state_mut().print_draft.printer = None;
+    h.run_steps(1);
+    h.key_press(egui::Key::Enter);
+    h.run_steps(3);
+    assert_eq!(h.state().dialog, None, "the dialog went with the print");
+    assert!(std::fs::read(&out).is_ok_and(|b| b.starts_with(b"%PDF")), "printed (to a PDF here)");
+    let _ = std::fs::remove_file(out);
+}

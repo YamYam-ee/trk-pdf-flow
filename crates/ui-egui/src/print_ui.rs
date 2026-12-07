@@ -814,6 +814,16 @@ pub(crate) fn body(
             cancel = true;
         }
     });
+    // Enter is the Print button (when it can be pressed): from anywhere in the dialog, also
+    // straight after typing a page range or the copies. Not while a list is open.
+    if settings.is_ok()
+        && !sheets.is_empty()
+        && !d.show_driver_options
+        && !egui::Popup::is_any_open(ui.ctx())
+        && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.any())
+    {
+        go = true;
+    }
     (go, cancel)
 }
 
